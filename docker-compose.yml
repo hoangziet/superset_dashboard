@@ -1,0 +1,21 @@
+services:
+  superset:
+    image: apache/superset:5.0.0
+    container_name: superset_app
+    ports:
+      - "8088:8088"
+    environment:
+      SUPERSET_SECRET_KEY: "super_secret_key"
+      PYTHONPATH: /app/pythonpath
+    user: root
+    volumes:
+      - ./superset_home:/app/superset_home
+      - ./data:/app/data
+      - ./superset_config.py:/app/pythonpath/superset_config.py
+    command: >
+      /bin/bash -c "
+      superset db upgrade &&
+      superset fab create-admin --username admin --firstname Admin --lastname User --email admin@example.com --password admin || true &&
+      superset init &&
+      superset run -h 0.0.0.0 -p 8088
+      "
